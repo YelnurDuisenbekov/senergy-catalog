@@ -3,8 +3,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useRequestForm } from '../../context/RequestFormContext';
 import {
   formOptions,
+  formatPhoneInput,
+  getPhoneDigits,
   initialFormState,
+  PHONE_DIGITS_LENGTH,
+  PHONE_ERROR,
+  PHONE_PREFIX,
   submitRequestForm,
+  validatePhone,
 } from '../../utils/requestForm';
 import './RequestFormModal.css';
 
@@ -13,6 +19,9 @@ function RequestFormModal() {
   const [form, setForm] = useState(initialFormState);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+
+  const phoneDigits = getPhoneDigits(form.phone);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -24,6 +33,7 @@ function RequestFormModal() {
     });
     setStatus('idle');
     setError('');
+    setPhoneError('');
   }, [isOpen, prefill]);
 
   useEffect(() => {
@@ -47,17 +57,58 @@ function RequestFormModal() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handlePhoneChange = (event) => {
+    const formatted = formatPhoneInput(event.target.value);
+    setForm((prev) => ({ ...prev, phone: formatted }));
+    setPhoneError('');
+    setError('');
+  };
+
+  const handlePhoneKeyDown = (event) => {
+    const digits = getPhoneDigits(form.phone);
+
+    if (/^\d$/.test(event.key) && digits.length >= PHONE_DIGITS_LENGTH) {
+      event.preventDefault();
+      setPhoneError(PHONE_ERROR);
+      return;
+    }
+
+    if (
+      (event.key === 'Backspace' || event.key === 'Delete') &&
+      digits.length === 0
+    ) {
+      event.preventDefault();
+    }
+  };
+
+  const handlePhonePaste = (event) => {
+    event.preventDefault();
+    const pasted = event.clipboardData.getData('text');
+    const formatted = formatPhoneInput(form.phone + pasted);
+    setForm((prev) => ({ ...prev, phone: formatted }));
+    setPhoneError('');
+  };
+
+  const handlePhoneBlur = () => {
+    const digits = getPhoneDigits(form.phone);
+    if (digits.length > 0 && digits.length !== PHONE_DIGITS_LENGTH) {
+      setPhoneError(PHONE_ERROR);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
+    setPhoneError('');
 
     if (!form.name.trim()) {
       setError('Укажите имя');
       return;
     }
 
-    if (!form.phone.trim()) {
-      setError('Укажите номер WhatsApp');
+    const phoneValidationError = validatePhone(form.phone);
+    if (phoneValidationError) {
+      setPhoneError(phoneValidationError);
       return;
     }
 
@@ -150,11 +201,24 @@ function RequestFormModal() {
                       type="tel"
                       name="phone"
                       value={form.phone}
-                      onChange={handleChange}
-                      placeholder="+7 (___) ___-__-__"
+                      onChange={handlePhoneChange}
+                      onKeyDown={handlePhoneKeyDown}
+                      onPaste={handlePhonePaste}
+                      onBlur={handlePhoneBlur}
+                      placeholder="+7 (700) 330 1999"
                       autoComplete="tel"
+                      inputMode="numeric"
                       required
+                      aria-invalid={phoneError ? 'true' : 'false'}
+                      aria-describedby="phone-hint"
                     />
+                    <span
+                      id="phone-hint"
+                      className={`request-form__hint${phoneError ? ' request-form__hint--error' : ''}`}
+                    >
+                      {phoneError ||
+                        `Формат: +7 (XXX) XXX XXXX · ${phoneDigits.length}/${PHONE_DIGITS_LENGTH}`}
+                    </span>
                   </label>
 
                   <label className="request-form__field">
