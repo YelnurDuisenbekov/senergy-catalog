@@ -8,7 +8,6 @@ import {
   initialFormState,
   PHONE_DIGITS_LENGTH,
   PHONE_ERROR,
-  PHONE_PREFIX,
   submitRequestForm,
   validatePhone,
 } from '../../utils/requestForm';
