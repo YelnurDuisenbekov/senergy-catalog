@@ -4,6 +4,7 @@ import './Header.css';
 const navItems = [
   { to: '/systems', label: 'Системы' },
   { to: '/catalog', label: 'Оборудование' },
+  { to: '/proposal', label: 'КП' },
   { to: '/about', label: 'О нас' },
   { to: '/contacts', label: 'Контакты' },
 ];

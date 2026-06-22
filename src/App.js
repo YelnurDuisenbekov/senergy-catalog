@@ -6,6 +6,7 @@ import Systems from './pages/Systems/Systems';
 import Catalog from './pages/Catalog/Catalog';
 import About from './pages/About/About';
 import Contacts from './pages/Contacts/Contacts';
+import Proposal from './pages/Proposal/Proposal';
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
             <Route index element={<Home />} />
             <Route path="systems" element={<Systems />} />
             <Route path="catalog" element={<Catalog />} />
+            <Route path="proposal" element={<Proposal />} />
             <Route path="about" element={<About />} />
             <Route path="contacts" element={<Contacts />} />
           </Route>

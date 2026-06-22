@@ -14,6 +14,8 @@ export const products = [
     category: 'panels',
     name: 'Солнечная панель Longi Hi-MO X10',
     model: 'LR7-72HGD-645M',
+    powerWatts: 645,
+    unit: 'шт',
     specs: [
       'Мощность: 645 Вт',
       'КПД: 23.0%',
@@ -28,6 +30,8 @@ export const products = [
     category: 'panels',
     name: 'Солнечная панель Longi Hi-MO X10',
     model: 'LR7-72HGD-650M',
+    powerWatts: 650,
+    unit: 'шт',
     specs: [
       'Мощность: 650 Вт',
       'КПД: 23.1%',
@@ -42,6 +46,8 @@ export const products = [
     category: 'grid-inverters',
     name: 'Сетевой инвертор Deye',
     model: 'SUN-5K-G03',
+    powerKw: 5,
+    unit: 'шт',
     specs: [
       'Мощность: 5 кВт',
       'MPPT: 2 канала',
@@ -56,6 +62,8 @@ export const products = [
     category: 'grid-inverters',
     name: 'Сетевой инвертор Deye',
     model: 'SUN-8K-G03',
+    powerKw: 8,
+    unit: 'шт',
     specs: [
       'Мощность: 8 кВт',
       'MPPT: 2 канала',
@@ -70,6 +78,8 @@ export const products = [
     category: 'grid-inverters',
     name: 'Сетевой инвертор Solis',
     model: 'S6-GR1P5K',
+    powerKw: 5,
+    unit: 'шт',
     specs: [
       'Мощность: 5 кВт',
       'MPPT: 2 канала',
@@ -84,6 +94,8 @@ export const products = [
     category: 'hybrid-inverters',
     name: 'Гибридный инвертор Deye',
     model: 'SUN-5K-SG04LP3',
+    powerKw: 5,
+    unit: 'шт',
     specs: [
       'Мощность: 5 кВт',
       'АКБ: до 48 В LiFePO₄',
@@ -98,6 +110,8 @@ export const products = [
     category: 'hybrid-inverters',
     name: 'Гибридный инвертор Deye',
     model: 'SUN-8K-SG05LP3',
+    powerKw: 8,
+    unit: 'шт',
     specs: [
       'Мощность: 8 кВт',
       'АКБ: до 48 В LiFePO₄',
@@ -112,6 +126,8 @@ export const products = [
     category: 'batteries',
     name: 'Аккумулятор Pylontech',
     model: 'US3000C',
+    capacityKwh: 3.55,
+    unit: 'шт',
     specs: [
       'Ёмкость: 3.55 кВт·ч',
       'Химия: LiFePO₄',
@@ -126,6 +142,7 @@ export const products = [
     category: 'cables',
     name: 'Кабель солнечный PV',
     model: 'ДС 6 мм²',
+    unit: 'бухта',
     specs: [
       'Сечение: 6 мм²',
       'Напряжение: до 1500 В DC',
@@ -140,6 +157,7 @@ export const products = [
     category: 'cables',
     name: 'Коннекторы MC4',
     model: 'MC4 пара (M+F)',
+    unit: 'шт',
     specs: [
       'Ток: до 30 А',
       'Напряжение: до 1500 В',
@@ -154,6 +172,7 @@ export const products = [
     category: 'mounting',
     name: 'Монтажная рейка',
     model: 'Алюминий 4.2 м',
+    unit: 'шт',
     specs: [
       'Длина: 4200 мм',
       'Материал: анодированный алюминий',
@@ -168,6 +187,7 @@ export const products = [
     category: 'mounting',
     name: 'Кронштейн концевой',
     model: 'End Clamp 30–40 мм',
+    unit: 'комплект',
     specs: [
       'Толщина панели: 30–40 мм',
       'Материал: нержавеющая сталь',
