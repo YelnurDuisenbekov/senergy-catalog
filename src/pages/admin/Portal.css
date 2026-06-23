@@ -1,0 +1,6 @@
+.portal-page { min-height: 100vh; background: #0f1419; color: #e8edf2; padding: 24px; }
+.portal-page__header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.portal-page__brand { color: #c9a227; text-decoration: none; font-weight: 700; display: block; margin-bottom: 8px; }
+.portal-grid { display: grid; gap: 16px; }
+.portal-card { background: #151b24; border: 1px solid #2a3441; border-radius: 12px; padding: 16px; }
+.portal-error { color: #ff8a8a; }

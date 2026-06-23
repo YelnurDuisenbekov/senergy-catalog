@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AnimatedSection from '../../components/AnimatedSection/AnimatedSection';
 import { StaggerGrid, StaggerItem } from '../../components/StaggerChildren/StaggerChildren';
@@ -80,6 +81,15 @@ const ADDRESS = 'г. Шымкент, ул. Байтурсынова, 15';
 
 function Home() {
   const { openRequestForm } = useRequestForm();
+
+  useEffect(() => {
+    if (window.location.hash === '#quote-form') {
+      window.setTimeout(() => {
+        document.getElementById('quote-form')?.scrollIntoView({ behavior: 'smooth' });
+        openRequestForm();
+      }, 300);
+    }
+  }, [openRequestForm]);
 
   const scrollToProjects = () => {
     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
@@ -174,6 +184,14 @@ function Home() {
               </StaggerItem>
             ))}
           </StaggerGrid>
+        </AnimatedSection>
+
+        <AnimatedSection className="home-section" delay={0.05} id="quote-form">
+          <h2 className="home-section__title">Получить расчёт</h2>
+          <p className="home-section__subtitle">Оставьте заявку — менеджер подготовит коммерческое предложение</p>
+          <button type="button" className="home-btn home-btn--gold" onClick={() => openRequestForm()}>
+            Открыть форму заявки
+          </button>
         </AnimatedSection>
 
         <AnimatedSection className="home-section home-contacts" delay={0.05} id="contacts">

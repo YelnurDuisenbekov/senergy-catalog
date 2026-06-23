@@ -1,0 +1,27 @@
+.crm-page { min-height: 100vh; background: #0f1419; color: #e8edf2; padding: 24px; }
+.crm-page__header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; gap: 16px; }
+.crm-page__brand { color: #c9a227; text-decoration: none; font-weight: 700; display: block; margin-bottom: 8px; }
+.crm-page__user { display: flex; align-items: center; gap: 12px; }
+.crm-page__tabs, .crm-filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.crm-tab, .crm-filter, .crm-btn { border: 1px solid #2a3441; background: #1a222d; color: inherit; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.crm-tab--active, .crm-filter--active { background: #c9a227; color: #0f1419; border-color: #c9a227; }
+.crm-btn--ghost { background: transparent; }
+.crm-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+.crm-list { display: flex; flex-direction: column; gap: 8px; }
+.crm-list-item { text-align: left; padding: 12px; border-radius: 10px; border: 1px solid #2a3441; background: #151b24; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.crm-list-item--active { border-color: #c9a227; }
+.crm-detail, .crm-proposal, .crm-task { background: #151b24; border: 1px solid #2a3441; border-radius: 12px; padding: 16px; }
+.crm-notes { white-space: pre-wrap; background: #0f1419; padding: 12px; border-radius: 8px; overflow: auto; }
+.crm-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
+.crm-actions select { display: block; margin-top: 4px; padding: 8px; border-radius: 8px; background: #0f1419; color: inherit; border: 1px solid #2a3441; }
+.crm-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+.crm-badge--new { background: #1e3a5f; }
+.crm-badge--progress { background: #3d3a1e; }
+.crm-badge--won { background: #1e3d2f; }
+.crm-badge--lost { background: #3d1e1e; }
+.crm-error { color: #ff8a8a; }
+.crm-muted { color: #8b98a8; }
+.crm-tasks { display: grid; gap: 12px; }
+.crm-task { display: grid; gap: 6px; }
+.crm-task--done { opacity: 0.6; }
+@media (max-width: 900px) { .crm-layout { grid-template-columns: 1fr; } }

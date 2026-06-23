@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  DIRECTOR
+  MANAGER
+  CLIENT
+  EMPLOYEE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  SURVEY
+  CONVERTED
+  LOST
+}
+
+enum DealStatus {
+  NEW
+  IN_PROGRESS
+  WON
+  LOST
+}
+
+enum ProjectPhase {
+  SURVEY
+  DESIGN
+  BIDDING
+  PROCUREMENT
+  INSTALLATION
+  COMMISSIONING
+  COMPLETED
+  CANCELLED
+}
+
+enum SystemType {
+  ON_GRID
+  OFF_GRID
+  HYBRID
+}
+
+enum ObjectType {
+  HOUSE
+  OFFICE
+  FARM
+  INDUSTRIAL
+  OTHER
+}
+
+enum KitCategory {
+  PANEL
+  INVERTER
+  BATTERY
+  MOUNTING
+  COMMISSIONING
+  CABLE
+  OTHER
+}
+
+enum CostAllocation {
+  PER_PANEL
+  PER_KW
+  PER_PROJECT
+  PERCENT_EQUIPMENT
+}
+
+enum ActivityType {
+  CALL
+  MEETING
+  EMAIL
+  TASK
+  NOTE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  login        String   @unique
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         UserRole @default(CLIENT)
+  isActive     Boolean  @default(true)
+  company      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  permissions      UserPermission[]
+  deals            Deal[]          @relation("DealClient")
+  assignedLeads    Lead[]          @relation("LeadAssignee")
+  assignedDeals    Deal[]          @relation("DealAssignee")
+  assignedProjects Project[]       @relation("ProjectAssignee")
+  clientProjects   Project[]       @relation("ProjectClient")
+  clientInvoices   Invoice[]       @relation("InvoiceClient")
+  clientLeads      Lead[]          @relation("LeadClient")
+  activities       Activity[]      @relation("ActivityAuthor")
+}
+
+model UserPermission {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+
+  @@unique([userId, key])
+}
+
+model Lead {
+  id                 String     @id @default(cuid())
+  fullName           String
+  phone              String
+  email              String?
+  city               String?
+  objectType         ObjectType @default(OTHER)
+  systemType         SystemType @default(ON_GRID)
+  capacityKw         Float?
+  source             String     @default("Сайт")
+  notes              String?
+  address            String?
+  surveyAt           DateTime?
+  status             LeadStatus @default(NEW)
+  contactedAt        DateTime?
+  qualifiedAt        DateTime?
+  autoWhatsAppSentAt DateTime?
+  assigneeId         String?
+  assignee           User?      @relation("LeadAssignee", fields: [assigneeId], references: [id])
+  clientId           String?
+  client             User?      @relation("LeadClient", fields: [clientId], references: [id])
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  deal               Deal?
+  project            Project?
+  activities         Activity[]
+  proposalAmount     Float      @default(0)
+  proposalCustomized Boolean    @default(false)
+  proposalItems      LeadProposalItem[]
+}
+
+model LeadProposalItem {
+  id          String      @id @default(cuid())
+  leadId      String
+  lead        Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product?    @relation(fields: [productId], references: [id])
+  category    KitCategory
+  name        String
+  quantity    Float       @default(1)
+  unitPrice   Float       @default(0)
+  discountPct Float       @default(0)
+  sortOrder   Int         @default(0)
+
+  @@index([leadId])
+}
+
+model Deal {
+  id          String     @id @default(cuid())
+  title       String
+  fullName    String?
+  phone       String?
+  city        String?
+  objectType  ObjectType @default(OTHER)
+  systemType  SystemType @default(ON_GRID)
+  capacityKw  Float?
+  amount      Float      @default(0)
+  discountPct Float      @default(0)
+  status      DealStatus @default(NEW)
+  notes       String?
+  address     String?
+  leadId      String?    @unique
+  lead        Lead?      @relation(fields: [leadId], references: [id])
+  clientId    String?
+  client      User?      @relation("DealClient", fields: [clientId], references: [id])
+  assigneeId  String?
+  assignee    User?      @relation("DealAssignee", fields: [assigneeId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  kitItems    DealKitItem[]
+  project     Project?
+  activities  Activity[]
+}
+
+model DealKitItem {
+  id             String      @id @default(cuid())
+  dealId         String
+  deal           Deal        @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?    @relation(fields: [productId], references: [id])
+  category       KitCategory
+  name           String
+  quantity       Int         @default(1)
+  unitPrice      Float       @default(0)
+  discountPct    Float       @default(0)
+  stockAvailable Int         @default(0)
+
+  @@index([dealId])
+}
+
+model Project {
+  id           String       @id @default(cuid())
+  projectNumber String?     @unique
+  title        String
+  phase        ProjectPhase @default(DESIGN)
+  capacityKw   Float?
+  city         String?
+  address      String?
+  notes        String?
+  clientPhone  String?
+  startDate    DateTime?
+  endDate      DateTime?
+  dealId       String?      @unique
+  deal         Deal?        @relation(fields: [dealId], references: [id])
+  leadId       String?      @unique
+  lead         Lead?        @relation(fields: [leadId], references: [id])
+  clientId     String?
+  client       User?        @relation("ProjectClient", fields: [clientId], references: [id])
+  assigneeId   String?
+  assignee     User?        @relation("ProjectAssignee", fields: [assigneeId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  materials    ProjectMaterial[]
+  invoices     Invoice[]
+  activities   Activity[]
+
+  @@index([clientPhone])
+}
+
+model ProjectMaterial {
+  id              String  @id @default(cuid())
+  projectId       String
+  project         Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product @relation(fields: [productId], references: [id])
+  quantityPlanned Int     @default(0)
+  quantityIssued  Int     @default(0)
+  unitPrice       Float?
+  discountPct     Float   @default(0)
+
+  @@unique([projectId, productId])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType @default(TASK)
+  title       String
+  description String?
+  dueDate     DateTime?
+  completed   Boolean      @default(false)
+  leadId      String?
+  lead        Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  dealId      String?
+  deal        Deal?        @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  projectId   String?
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?        @relation("ActivityAuthor", fields: [authorId], references: [id])
+  createdAt   DateTime     @default(now())
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  number    String        @unique
+  amount    Float         @default(0)
+  status    InvoiceStatus @default(DRAFT)
+  dueDate   DateTime?
+  paidAt    DateTime?
+  notes     String?
+  projectId String?
+  project   Project?      @relation(fields: [projectId], references: [id])
+  clientId  String?
+  client    User?         @relation("InvoiceClient", fields: [clientId], references: [id])
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  name          String
+  category      String?
+  unit          String   @default("шт")
+  price         Float    @default(0)
+  purchasePrice Float    @default(0)
+  description   String?
+  minStock      Int      @default(0)
+  kitCategory   KitCategory?
+  powerW        Float?
+  capacityKw    Float?
+  capacityKwh   Float?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  stock             StockItem?
+  projectMats       ProjectMaterial[]
+  kitItems          DealKitItem[]
+  proposalCostLines ProposalCostLine[]
+  leadProposalItems LeadProposalItem[]
+}
+
+model ProposalCostLine {
+  id                String         @id @default(cuid())
+  systemType        SystemType
+  category          KitCategory
+  allocation        CostAllocation @default(PER_PROJECT)
+  productId         String?
+  product           Product?       @relation(fields: [productId], references: [id])
+  qtyMultiplier     Float          @default(1)
+  unitPriceOverride Float?
+  label             String?
+  sortOrder         Int            @default(0)
+  enabled           Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([systemType])
+}
+
+model StockItem {
+  id        String   @id @default(cuid())
+  productId String   @unique
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int      @default(0)
+  location  String   @default("Основной склад")
+  updatedAt DateTime @updatedAt
+}
